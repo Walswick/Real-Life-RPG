@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#151a20">
+<title>Real Life RPG</title>
+<style>
+:root{--bg:#11161c;--panel:#1b232c;--panel2:#222d38;--line:#34414e;--text:#f2f4f5;--muted:#a7b2bd;--gold:#e6b85c;--green:#80c99a;--blue:#8bb9e8;--red:#e68c83}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#263442 0,#11161c 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+.wrap{max-width:1080px;margin:auto;padding:22px 16px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px}.crest{width:46px;height:46px;border:1px solid #806c43;border-radius:13px;display:grid;place-items:center;color:var(--gold);font-size:24px;background:linear-gradient(145deg,#34312a,#1b232c)}
+h1{font-size:22px;margin:0;letter-spacing:.3px}.sub{color:var(--muted);font-size:12px}.wallet{background:#302a1e;border:1px solid #6e5b37;border-radius:12px;padding:9px 14px;color:var(--gold);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.panel{background:linear-gradient(155deg,rgba(35,46,58,.97),rgba(25,33,42,.98));border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 12px 30px #0002}
+.panel h2{font-size:16px;margin:0 0 13px}.skill{position:relative;overflow:hidden}.skill-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}.skill-name{font-weight:700}.level{font-size:12px;color:var(--gold);font-weight:700}.bar{height:9px;background:#10161d;border-radius:20px;overflow:hidden;border:1px solid #36424d}.fill{height:100%;background:linear-gradient(90deg,#648b76,#9bd4a8);border-radius:20px;width:0%}.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:6px}
+.overview{grid-column:1/-1;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:12px}.stat{background:#141b22;border:1px solid #303d49;border-radius:12px;padding:13px}.stat .value{font-size:25px;font-weight:800;color:var(--gold);font-variant-numeric:tabular-nums}.stat .label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.7px}
+.section{margin-top:16px}.quest{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #303b46}.quest:last-child{border:0}.quest input{accent-color:var(--green);width:18px;height:18px}.quest-main{flex:1}.quest-title{font-weight:600}.quest-detail{font-size:11px;color:var(--muted)}.xp{color:var(--gold);font-size:12px;font-weight:700;white-space:nowrap}.done .quest-title{text-decoration:line-through;color:#89949e}
+label{display:block;color:var(--muted);font-size:12px;margin:10px 0 5px}select,input[type=number],input[type=text]{width:100%;background:#111820;border:1px solid #3b4a58;border-radius:9px;color:var(--text);padding:11px;font:inherit;outline:none}select:focus,input:focus{border-color:var(--blue)}
+button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;font:inherit;cursor:pointer;transition:.15s}button:active{transform:scale(.98)}.primary{background:var(--gold);color:#201a10}.secondary{background:#303d49;color:var(--text);border:1px solid #465564}.danger{background:#482c2b;color:#ffd8d4;border:1px solid #75433e}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.wide{width:100%;margin-top:12px}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.history{max-height:260px;overflow:auto}.history-row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #303b46;font-size:12px}.history-row:last-child{border:0}.history-row b{color:var(--green)}.empty{color:var(--muted);font-size:13px;padding:12px 0}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#e6b85c;color:#201a10;padding:11px 18px;border-radius:12px;font-weight:700;box-shadow:0 8px 30px #0006;opacity:0;pointer-events:none;transition:.2s;z-index:5}.toast.show{opacity:1}
+.footer{margin-top:18px;color:var(--muted);font-size:11px;text-align:center}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.overview{grid-template-columns:1fr 1fr}.overview .stat:first-child{grid-column:1/-1}.wrap{padding:16px 12px 42px}.panel{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="crest">⚔</div><div><h1>REAL LIFE RPG</h1><div class="sub">Your real life. Your character. Your progression.</div></div></div>
+ <div class="wallet">◈ <span id="gold">0</span> GOLD</div>
+</header>
+<section class="panel overview">
+ <div class="stat"><div class="label">Real-life total level</div><div class="value" id="totalLevel">3</div><div class="tiny">Maximum level 297</div></div>
+ <div class="stat"><div class="label">Total XP</div><div class="value" id="totalXp">0</div><div class="tiny">Across all active skills</div></div>
+ <div class="stat"><div class="label">Passive income</div><div class="value" id="income">3/s</div><div class="tiny">Gold per second · before upgrades</div></div>
+</section>
+<section class="section grid" id="skills"></section>
+<section class="section grid">
+ <div class="panel" style="grid-column:span 2" id="questPanel">
+  <h2>Daily quest board <span class="tiny" id="questDate"></span></h2>
+  <div class="tiny" style="margin-bottom:8px">Complete quests to earn XP. The board resets at local midnight.</div>
+  <div id="quests"></div>
+  <div class="meta"><span>Base XP available today</span><strong id="dailyTotal" style="color:var(--gold)">420 XP</strong></div>
+ </div>
+ <div class="panel">
+  <h2>Training grounds</h2>
+  <div class="tiny">Log real-world activities. Repeatable training has no daily cap.</div>
+  <label for="skillSelect">Skill</label><select id="skillSelect"><option>Vitality</option><option>Connection</option><option>Achievement</option></select>
+  <label for="activitySelect">Activity</label><select id="activitySelect"></select>
+  <label for="amount" id="amountLabel">Distance (miles)</label><input id="amount" type="number" min="0.01" step="0.01" value="1">
+  <div class="meta"><span>Estimated reward</span><strong id="estimate" style="color:var(--gold)">25 XP</strong></div>
+  <button class="primary wide" id="logTraining">Log training</button>
+ </div>
+</section>
+<section class="section grid">
+ <div class="panel">
+  <h2>Recent activity</h2><div class="history" id="history"><div class="empty">Your completed quests and training will appear here.</div></div>
+ </div>
+ <div class="panel">
+  <h2>Save management</h2>
+  <div class="tiny">Your progress is saved automatically in this browser. Export a backup regularly, especially before changing devices or browsers.</div>
+  <div class="actions"><button class="secondary" id="exportSave">Export save</button><button class="secondary" id="importButton">Import save</button><input type="file" id="importFile" accept="application/json" hidden></div>
+  <div class="actions"><button class="danger" id="resetSave">Reset game</button></div>
+  <p class="tiny">Phase 1 includes real-life skills, daily quests, repeatable training, XP progression, local saving, and the base income display. The gold balance is a preview placeholder until the economy phase is added.</p>
+ </div>
+</section>
+<div class="footer">REAL LIFE RPG · PHASE 1 · Progress saved locally on this device</div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const SKILLS=["Vitality","Connection","Achievement"];
+const QUESTS=[
+ {name:"Complete morning routine",skill:"Vitality",xp:15,detail:"Get up, get ready and follow your planned morning routine."},
+ {name:"Complete planned exercise",skill:"Vitality",xp:50,detail:"Run, walk, bike or complete another planned workout."},
+ {name:"Complete top work priority",skill:"Achievement",xp:60,detail:"Finish the most important task of the workday."},
+ {name:"Intentional family time",skill:"Connection",xp:50,detail:"Be present with family without unnecessary phone distractions."},
+ {name:"Meet phone-use boundaries",skill:"Connection",xp:50,detail:"Stay within your chosen phone-use limits."},
+ {name:"Evening preparation",skill:"Achievement",xp:45,detail:"Prepare for tomorrow and complete your evening routine."},
+ {name:"Make wife laugh",skill:"Connection",xp:100,detail:"Create a genuine moment of laughter together."},
+ {name:"One-on-one time with each kid",skill:"Connection",xp:50,detail:"Spend dedicated one-on-one time with both children."}
+];
+const ACTIVITIES={
+ Vitality:[
+  {name:"Walking",unit:"miles",rate:25,step:.1},
+  {name:"Running",unit:"miles",rate:30,step:.1},
+  {name:"Stationary biking",unit:"miles",rate:15,step:.1},
+  {name:"Strength training",unit:"minutes",rate:1,step:5,scale:10}
+ ],
+ Connection:[
+  {name:"Reading with children",unit:"minutes",rate:20,step:5,scale:15},
+  {name:"Intentional time with wife",unit:"minutes",rate:20,step:5,scale:30},
+  {name:"Family outing",unit:"outings",rate:100,step:1,scale:1}
+ ],
+ Achievement:[
+  {name:"Professional development",unit:"minutes",rate:20,step:5,scale:15},
+  {name:"Community volunteering",unit:"minutes",rate:25,step:5,scale:30},
+  {name:"Complete an additional important task",unit:"tasks",rate:20,step:1,scale:1},
+  {name:"Close a sale",unit:"sales",rate:100,step:1,scale:1}
+ ]
+};
+const KEY="realLifeRpgSave_v1";
+function todayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;}
+function xpForLevel(level){let points=0;for(let i=1;i<level;i++)points+=Math.floor(i+300*Math.pow(2,i/7));return Math.floor(points/4);}
+function levelForXp(xp){let lo=1,hi=99;while(lo<hi){let mid=Math.ceil((lo+hi)/2);if(xpForLevel(mid)<=xp)lo=mid;else hi=mid-1;}return lo;}
+function fmt(n){return Math.floor(n).toLocaleString("en-US");}
+function fresh(){return {xp:{Vitality:0,Connection:0,Achievement:0},quests:{date:todayKey(),done:[]},history:[],gold:0,lastOpen:Date.now()};}
+let state=load();
+function load(){try{let s=JSON.parse(localStorage.getItem(KEY));if(!s||!s.xp)return fresh();if(!s.quests||s.quests.date!==todayKey())s.quests={date:todayKey(),done:[]};return s;}catch(e){return fresh();}}
+function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1800);}
+function addXp(skill,xp,label){if(!Number.isFinite(xp)||xp<=0)return;state.xp[skill]+=xp;state.history.unshift({label,skill,xp,time:Date.now()});state.history=state.history.slice(0,100);save();render();toast(`+${fmt(xp)} ${skill} XP`);}
+function refreshDay(){if(state.quests.date!==todayKey()){state.quests={date:todayKey(),done:[]};save();}}
+function scheduleMidnightReset(){const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,0,50);setTimeout(()=>{refreshDay();render();scheduleMidnightReset();},Math.max(1000,next-now));}
+window.addEventListener("focus",()=>{const before=state.quests.date;refreshDay();if(before!==state.quests.date)render();});
+function renderSkills(){
+ const el=document.getElementById("skills");el.innerHTML="";
+ let totalLevel=0,totalXp=0;
+ const icons={Vitality:"✦",Connection:"♥",Achievement:"♛"};
+ SKILLS.forEach(skill=>{let xp=state.xp[skill]||0,level=levelForXp(xp),base=xpForLevel(level),next=level===99?base:xpForLevel(level+1),pct=level===99?100:Math.max(0,Math.min(100,(xp-base)/(next-base)*100));totalLevel+=level;totalXp+=xp;
+ const card=document.createElement("div");card.className="panel skill";card.innerHTML=`<div class="skill-head"><span class="skill-name">${icons[skill]} ${skill}</span><span class="level">LEVEL ${level}</span></div><div class="bar"><div class="fill" style="width:${pct}%"></div></div><div class="meta"><span>${fmt(xp)} XP</span><span>${level===99?"Level 99 · XP continues":`${fmt(xp-base)} / ${fmt(next-base)} XP`}</span></div>`;el.appendChild(card);});
+ document.getElementById("totalLevel").textContent=totalLevel;document.getElementById("totalXp").textContent=fmt(totalXp);document.getElementById("income").textContent=fmt(totalLevel)+"/s";document.getElementById("gold").textContent=fmt(state.gold||0);
+}
+function renderQuests(){refreshDay();const el=document.getElementById("quests");el.innerHTML="";document.getElementById("questDate").textContent="· "+new Date().toLocaleDateString(undefined,{month:"short",day:"numeric"});let total=0;
+ QUESTS.forEach((q,i)=>{const done=state.quests.done.includes(i);if(!done)total+=q.xp;const row=document.createElement("div");row.className="quest"+(done?" done":"");row.innerHTML=`<input type="checkbox" ${done?"checked":""} aria-label="Complete ${q.name}" ${done?"disabled":""}><div class="quest-main"><div class="quest-title">${q.name}</div><div class="quest-detail">${q.skill} · ${q.detail}</div></div><div class="xp">+${q.xp} XP</div>`;const cb=row.querySelector("input");cb.addEventListener("change",()=>{if(!state.quests.done.includes(i)){state.quests.done.push(i);addXp(q.skill,q.xp,`Daily quest: ${q.name}`);}});el.appendChild(row);});
+ document.getElementById("dailyTotal").textContent=total+" XP remaining";
+}
+function renderHistory(){const el=document.getElementById("history");if(!state.history.length){el.innerHTML='<div class="empty">Your completed quests and training will appear here.</div>';return;}el.innerHTML=state.history.slice(0,30).map(h=>`<div class="history-row"><div><strong>${escapeHtml(h.label)}</strong><div class="tiny">${new Date(h.time).toLocaleString()}</div></div><b>+${fmt(h.xp)} XP</b></div>`).join("");}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function render(){renderSkills();renderQuests();renderHistory();}
+function populateActivities(){const skill=document.getElementById("skillSelect").value,sel=document.getElementById("activitySelect");sel.innerHTML=ACTIVITIES[skill].map((a,i)=>`<option value="${i}">${a.name}</option>`).join("");updateAmount();}
+function selectedActivity(){return ACTIVITIES[document.getElementById("skillSelect").value][Number(document.getElementById("activitySelect").value)||0];}
+function updateAmount(){const a=selectedActivity();document.getElementById("amountLabel").textContent=`Amount (${a.unit})`;document.getElementById("amount").step=a.step;document.getElementById("amount").value=a.unit==="miles"?"1":a.step;updateEstimate();}
+function updateEstimate(){const a=selectedActivity(),amount=Number(document.getElementById("amount").value)||0;document.getElementById("estimate").textContent=fmt(Math.floor(amount*a.rate/(a.scale||1)))+" XP";}
+document.getElementById("skillSelect").addEventListener("change",populateActivities);
+document.getElementById("activitySelect").addEventListener("change",updateAmount);
+document.getElementById("amount").addEventListener("input",updateEstimate);
+document.getElementById("logTraining").addEventListener("click",()=>{const skill=document.getElementById("skillSelect").value,a=selectedActivity(),amount=Number(document.getElementById("amount").value);if(!Number.isFinite(amount)||amount<=0){toast("Enter an amount greater than zero");return;}const xp=Math.floor(amount*a.rate/(a.scale||1));if(xp<1){toast("That amount earns less than 1 XP");return;}addXp(skill,xp,`${a.name} · ${amount} ${a.unit}`);});
+document.getElementById("exportSave").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="real-life-rpg-save.json";a.click();URL.revokeObjectURL(url);toast("Save exported");});
+document.getElementById("importButton").addEventListener("click",()=>document.getElementById("importFile").click());
+document.getElementById("importFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const s=JSON.parse(await file.text());if(!s.xp||!SKILLS.every(k=>Number.isFinite(s.xp[k])))throw new Error("Invalid save");state={...fresh(),...s};refreshDay();save();render();toast("Save imported");}catch(err){toast("Could not import that save file");}e.target.value="";});
+document.getElementById("resetSave").addEventListener("click",()=>{if(confirm("Permanently reset all Real Life RPG progress in this browser? Export a backup first if needed.")){state=fresh();save();render();toast("Game reset");}});
+populateActivities();render();save();scheduleMidnightReset();
+</script>
+</body>
+</html>
