@@ -31,7 +31,7 @@ button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;font:inherit
 <section class="panel overview">
  <div class="stat"><div class="label">Real-life total level</div><div class="value" id="totalLevel">3</div><div class="tiny">Maximum level 297</div></div>
  <div class="stat"><div class="label">Total XP</div><div class="value" id="totalXp">0</div><div class="tiny">Across all active skills</div></div>
- <div class="stat"><div class="label">Passive income</div><div class="value" id="income">3/s</div><div class="tiny">Gold per second · before upgrades</div></div>
+ <div class="stat"><div class="label">Passive income</div><div class="value" id="income">3/s</div><div class="tiny">Gold per second · passive income</div></div>
 </section>
 <section class="section grid" id="skills"></section>
 <section class="section grid">
@@ -60,7 +60,7 @@ button{border:0;border-radius:9px;padding:10px 14px;font-weight:700;font:inherit
   <div class="tiny">Your progress is saved automatically in this browser. Export a backup regularly, especially before changing devices or browsers.</div>
   <div class="actions"><button class="secondary" id="exportSave">Export save</button><button class="secondary" id="importButton">Import save</button><input type="file" id="importFile" accept="application/json" hidden></div>
   <div class="actions"><button class="danger" id="resetSave">Reset game</button></div>
-  <p class="tiny">Phase 1 includes real-life skills, daily quests, repeatable training, XP progression, local saving, and the base income display. The gold balance is a preview placeholder until the economy phase is added.</p>
+  <p class="tiny">Gold accumulates automatically while the game is open and while you are away. Offline earnings are calculated when you return. Your progress remains saved in this browser.</p>
  </div>
 </section>
 <div class="footer">REAL LIFE RPG · PHASE 1 · Progress saved locally on this device</div>
@@ -102,12 +102,15 @@ function todayKey(){const d=new Date();return `${d.getFullYear()}-${String(d.get
 function xpForLevel(level){let points=0;for(let i=1;i<level;i++)points+=Math.floor(i+300*Math.pow(2,i/7));return Math.floor(points/4);}
 function levelForXp(xp){let lo=1,hi=99;while(lo<hi){let mid=Math.ceil((lo+hi)/2);if(xpForLevel(mid)<=xp)lo=mid;else hi=mid-1;}return lo;}
 function fmt(n){return Math.floor(n).toLocaleString("en-US");}
-function fresh(){return {xp:{Vitality:0,Connection:0,Achievement:0},quests:{date:todayKey(),done:[]},history:[],gold:0,lastOpen:Date.now()};}
+function fresh(){const now=Date.now();return {xp:{Vitality:0,Connection:0,Achievement:0},quests:{date:todayKey(),done:[]},history:[],gold:0,lastOpen:now,lastGoldAt:now};}
 let state=load();
-function load(){try{let s=JSON.parse(localStorage.getItem(KEY));if(!s||!s.xp)return fresh();if(!s.quests||s.quests.date!==todayKey())s.quests={date:todayKey(),done:[]};return s;}catch(e){return fresh();}}
+function load(){try{let s=JSON.parse(localStorage.getItem(KEY));if(!s||!s.xp)return fresh();if(!s.quests||s.quests.date!==todayKey())s.quests={date:todayKey(),done:[]};if(!Number.isFinite(s.gold))s.gold=0;if(!Number.isFinite(s.lastGoldAt))s.lastGoldAt=Date.now();return s;}catch(e){return fresh();}}
 function save(){localStorage.setItem(KEY,JSON.stringify(state));}
+function totalRealLifeLevel(){return SKILLS.reduce((sum,skill)=>sum+levelForXp(state.xp[skill]||0),0);}
+function currentIncomeRate(){return totalRealLifeLevel();}
+function settleGold(){const now=Date.now(),last=Number.isFinite(state.lastGoldAt)?state.lastGoldAt:now;const elapsed=Math.max(0,(now-last)/1000);const earned=elapsed*currentIncomeRate();if(earned>0)state.gold=(Number(state.gold)||0)+earned;state.lastGoldAt=now;if(earned>0||last!==now)save();return earned;}
 function toast(msg){const el=document.getElementById("toast");el.textContent=msg;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),1800);}
-function addXp(skill,xp,label){if(!Number.isFinite(xp)||xp<=0)return;state.xp[skill]+=xp;state.history.unshift({label,skill,xp,time:Date.now()});state.history=state.history.slice(0,100);save();render();toast(`+${fmt(xp)} ${skill} XP`);}
+function addXp(skill,xp,label){if(!Number.isFinite(xp)||xp<=0)return;settleGold();state.xp[skill]+=xp;state.history.unshift({label,skill,xp,time:Date.now()});state.history=state.history.slice(0,100);save();render();toast(`+${fmt(xp)} ${skill} XP`);}
 function refreshDay(){if(state.quests.date!==todayKey()){state.quests={date:todayKey(),done:[]};save();}}
 function scheduleMidnightReset(){const now=new Date(),next=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1,0,0,0,50);setTimeout(()=>{refreshDay();render();scheduleMidnightReset();},Math.max(1000,next-now));}
 window.addEventListener("focus",()=>{const before=state.quests.date;refreshDay();if(before!==state.quests.date)render();});
@@ -138,7 +141,14 @@ document.getElementById("exportSave").addEventListener("click",()=>{const blob=n
 document.getElementById("importButton").addEventListener("click",()=>document.getElementById("importFile").click());
 document.getElementById("importFile").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const s=JSON.parse(await file.text());if(!s.xp||!SKILLS.every(k=>Number.isFinite(s.xp[k])))throw new Error("Invalid save");state={...fresh(),...s};refreshDay();save();render();toast("Save imported");}catch(err){toast("Could not import that save file");}e.target.value="";});
 document.getElementById("resetSave").addEventListener("click",()=>{if(confirm("Permanently reset all Real Life RPG progress in this browser? Export a backup first if needed.")){state=fresh();save();render();toast("Game reset");}});
-populateActivities();render();save();scheduleMidnightReset();
+populateActivities();
+const offlineGold=settleGold();
+render();
+save();
+if(offlineGold>=10)toast(`Welcome back! +${fmt(offlineGold)} offline gold`);
+setInterval(()=>{settleGold();document.getElementById("gold").textContent=fmt(state.gold||0);},1000);
+window.addEventListener("pagehide",settleGold);
+scheduleMidnightReset();
 </script>
 </body>
 </html>
